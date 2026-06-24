@@ -2,6 +2,10 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Image from "next/image";
+import { SparklesText } from "@/registry/magicui/sparkles-text";
+import { DiaTextReveal } from "@/registry/magicui/dia-text-reveal";
+import LightRays from "./LightRays";
+import { BorderMagicButton } from "./BorderMagicButton";
 
 type FlipState = {
   kind: "cover" | "next" | "prev";
@@ -157,7 +161,7 @@ function ListItem({
   );
 }
 
-function PageContent({ idx }: { idx: number }) {
+function PageContent({ idx, live = true }: { idx: number; live?: boolean }) {
   switch (idx) {
     case 0:
       return (
@@ -181,6 +185,7 @@ function PageContent({ idx }: { idx: number }) {
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
+            transform: "translateX(-22px)",
           }}
         >
           <h1
@@ -192,7 +197,7 @@ function PageContent({ idx }: { idx: number }) {
               margin: 0,
             }}
           >
-            Deanna
+            <SparklesText>Deanna</SparklesText>
           </h1>
           <GoldRule style={{ width: 96, margin: "18px 0" }} />
           <p style={{ fontSize: 17, color: "#5a5168", margin: 0, maxWidth: "26ch" }}>
@@ -455,7 +460,16 @@ function PageContent({ idx }: { idx: number }) {
               margin: "10px 0",
             }}
           >
-            The End
+            {live ? (
+              <DiaTextReveal
+                text="The End"
+                colors={["#A97CF8", "#F38CB8", "#FDCC92"]}
+                textColor="#463C52"
+                duration={3}
+              />
+            ) : (
+              <span style={{ visibility: "hidden" }}>The End</span>
+            )}
           </h2>
           <GoldRule style={{ width: 84 }} />
           <p
@@ -466,7 +480,17 @@ function PageContent({ idx }: { idx: number }) {
               marginTop: 16,
             }}
           >
-            …for now
+            {live ? (
+              <DiaTextReveal
+                text="…for now"
+                colors={["#A97CF8", "#F38CB8", "#FDCC92"]}
+                textColor="#9a8a6a"
+                duration={3}
+                delay={3}
+              />
+            ) : (
+              <span style={{ visibility: "hidden" }}>…for now</span>
+            )}
           </p>
         </div>
       );
@@ -503,40 +527,17 @@ function PageContent({ idx }: { idx: number }) {
           >
             Let&apos;s write it together
           </h2>
-          <a
-            href="https://www.linkedin.com/in/deannavwhitfield/"
-            target="_blank"
-            rel="noopener"
-            style={{
-              textDecoration: "none",
-              display: "inline-block",
-              background: "#D98A6E",
-              color: "#fff",
-              fontWeight: 600,
-              fontSize: 15,
-              padding: "13px 26px",
-              borderRadius: 100,
-              marginBottom: 12,
-              boxShadow: "0 10px 22px rgba(217,138,110,.35)",
-            }}
-          >
-            Find me on LinkedIn
-          </a>
-          <a
-            href="mailto:hello@example.com"
-            style={{
-              textDecoration: "none",
-              display: "inline-block",
-              background: "#463C52",
-              color: "#F4EEE4",
-              fontWeight: 600,
-              fontSize: 15,
-              padding: "13px 26px",
-              borderRadius: 100,
-            }}
-          >
+          <div style={{ marginBottom: 12 }}>
+            <BorderMagicButton
+              href="https://www.linkedin.com/in/deannavwhitfield/"
+              target="_blank"
+            >
+              Find me on LinkedIn
+            </BorderMagicButton>
+          </div>
+          <BorderMagicButton href="mailto:hello@example.com">
             Say hello
-          </a>
+          </BorderMagicButton>
         </div>
       );
     default:
@@ -588,7 +589,7 @@ function PageFace({
           transform: pgShift(idx),
         }}
       >
-        <PageContent idx={idx} />
+        <PageContent idx={idx} live={false} />
       </div>
       {showBorder && (
         <Image
@@ -1040,20 +1041,34 @@ export default function BookScene() {
             justifyContent: "center",
             padding: 20,
             animation: "sb-pop .5s ease both",
+            background: "#0d0906",
           }}
         >
-          {/* Blurred shelf background */}
+          {/* Light rays background (only while the book is open) */}
           <div
             style={{
               position: "absolute",
               inset: 0,
-              backgroundImage: "url('/images/shelf-books.jpg')",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              filter: "blur(18px) brightness(.4) saturate(.85)",
-              transform: "scale(1.18)",
+              zIndex: 1,
+              pointerEvents: "none",
             }}
-          />
+          >
+            <LightRays
+              raysOrigin="top-center"
+              raysColor="#f9a616"
+              raysSpeed={0.5}
+              lightSpread={2.5}
+              rayLength={6}
+              followMouse={true}
+              mouseInfluence={0}
+              noiseAmount={0}
+              distortion={0}
+              className="custom-rays"
+              pulsating={false}
+              fadeDistance={2}
+              saturation={1.6}
+            />
+          </div>
           {/* Radial overlay */}
           <div
             style={{

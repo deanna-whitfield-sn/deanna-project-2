@@ -55,3 +55,9 @@ body {
     opacity: 1;
   }
 }
+
+@keyframes border-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
